@@ -1,44 +1,92 @@
-import React from 'react';
-import PlaylistItem from './PlaylistItem';
-import { Grid, List, ListItem, ListItemText } from '@mui/material';
+import { List, Paper, Box } from "@mui/material";
+import PlaylistItem from "./PlaylistItem";
+import type { AudioFile } from "../types/audio";
 
-interface AudioListProps {
-  files: File[];
-  onPlay: (index: number) => void;
-  currentSongIndex: number;
-  isGridView: boolean;
+interface Props {
+  audios: AudioFile[];
+  currentIndex: number;
+  setCurrentIndex: (index: number) => void;
+  view: "list" | "grid";
+  onRename: (id: string, name: string) => void;
 }
 
-const AudioList: React.FC<AudioListProps> = ({ files, onPlay, currentSongIndex, isGridView }) => {
+const AudioList: React.FC<Props> = ({
+  audios,
+  currentIndex,
+  setCurrentIndex,
+  view,
+  onRename,
+}) => {
+  if (view === "grid") {
+    return (
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "1fr",
+            sm: "repeat(2, 1fr)",
+            md: "repeat(3, 1fr)",
+          },
+          gap: 3,
+          animation: "fadeInUp 0.6s ease-out",
+          "@keyframes fadeInUp": {
+            from: {
+              opacity: 0,
+              transform: "translateY(20px)",
+            },
+            to: {
+              opacity: 1,
+              transform: "translateY(0)",
+            },
+          },
+        }}
+      >
+        {audios.map((audio, index) => (
+          <PlaylistItem
+            key={audio.id}
+            audio={audio}
+            isActive={index === currentIndex}
+            onClick={() => setCurrentIndex(index)}
+            onRename={onRename}
+          />
+        ))}
+      </Box>
+    );
+  }
+
   return (
-    <div>
-      {isGridView ? (
-        <Grid container spacing={2}>
-          {files.map((file, index) => (
-            <Grid item xs={6} key={index}>
-              <PlaylistItem
-                file={file}
-                isPlaying={currentSongIndex === index}
-                onPlay={() => onPlay(index)}
-              />
-            </Grid>
-          ))}
-        </Grid>
-      ) : (
-        <List>
-          {files.map((file, index) => (
-            <ListItem
-              button
-              key={index}
-              onClick={() => onPlay(index)}
-              sx={{ backgroundColor: currentSongIndex === index ? 'green' : 'transparent' }}
-            >
-              <ListItemText primary={file.name} />
-            </ListItem>
-          ))}
-        </List>
-      )}
-    </div>
+    <Paper
+      elevation={6}
+      sx={{
+        borderRadius: 3,
+        overflow: "hidden",
+        background: "linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%)",
+        transition: "all 0.3s ease",
+        animation: "fadeInUp 0.6s ease-out",
+        "@keyframes fadeInUp": {
+          from: {
+            opacity: 0,
+            transform: "translateY(20px)",
+          },
+          to: {
+            opacity: 1,
+            transform: "translateY(0)",
+          },
+        },
+      }}
+    >
+      <List sx={{ p: 3 }}>
+        {audios.map((audio, index) => (
+          <PlaylistItem
+            key={audio.id}
+            audio={audio}
+            isActive={index === currentIndex}
+            onClick={() => setCurrentIndex(index)}
+            onRename={onRename}
+          />
+        ))}
+      </List>
+    </Paper>
   );
 };
 
